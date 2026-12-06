@@ -1,0 +1,28 @@
+CALCULADORA DE DILUIÇÃO — COMPILAÇÃO PELO CELULAR ANDROID
+
+Este projeto inclui um fluxo do GitHub Actions para compilar o APK na nuvem.
+Não é necessário instalar Android Studio no celular.
+
+PASSOS:
+1. No navegador do celular, entre em https://github.com e crie uma conta ou entre na sua.
+2. Crie um repositório novo (New repository). Pode usar o nome CalculadoraDiluicaoAndroid.
+   Deixe-o como Private ou Public e confirme em Create repository.
+3. Na página do repositório, use Add file > Upload files.
+4. Extraia este ZIP no celular e envie TODO o conteúdo da pasta
+   CalculadoraDiluicaoAndroid para a raiz do repositório. É importante enviar também
+   a pasta oculta .github/workflows e o arquivo gerar-apk.yml dentro dela.
+5. Confirme o envio em Commit changes.
+6. Abra a aba Actions do repositório. O fluxo "Gerar APK Android" deverá iniciar
+   automaticamente após o envio para a branch main. Se não iniciar, abra o fluxo
+   e toque em Run workflow.
+7. Aguarde o fluxo ficar verde (sucesso), abra a execução concluída e procure
+   Artifacts. Baixe "Calculadora-de-Diluicao-APK".
+8. Extraia o ZIP baixado e toque em app-debug.apk para instalar.
+   Se o Android solicitar, autorize a instalação de apps dessa fonte.
+
+DETALHES:
+- O APK é de depuração (debug), adequado para instalação e testes pessoais.
+- Aplicativo configurado para Android 6.0 ou superior.
+- A calculadora usa arquivos locais e não precisa de internet durante o uso.
+- A compilação na nuvem precisa de internet; o GitHub pode solicitar verificação
+  de conta ou permissões para executar Actions.

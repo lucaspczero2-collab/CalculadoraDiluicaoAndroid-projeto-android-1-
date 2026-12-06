@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Diluição de Produtos de Limpeza</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white">
+
+    <!-- Cabeçalho -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-10">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shadow-brand-600/20">
+                    <span aria-hidden="true">⚗</span>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Calculadora de Diluição</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Precisão para produtos concentrados de limpeza</p>
+                </div>
+            </div>
+            <button id="btn-reset" onclick="resetCalculator()" class="text-xs font-medium text-slate-500 hover:text-brand-600 flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors" title="Restaurar valores padrão">
+                <span aria-hidden="true">↺</span>
+                <span>Limpar</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-grow space-y-6">
+
+        <!-- Cartão de Controles (Proporção e Volume) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-6">
+            
+            <!-- Seção 1: Proporção -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <label for="ratio-input" class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 text-xs font-bold flex items-center justify-center">1</span>
+                        Proporção de Diluição (1 : X)
+                    </label>
+                    <span class="text-xs font-medium text-slate-400">Ex: 1:100</span>
+                </div>
+
+                <!-- Atalhos de Proporção -->
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="ratio-presets">
+                    <button type="button" data-ratio="10" class="ratio-btn py-2 px-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:border-brand-500 hover:text-brand-600 transition-all">1:10</button>
+                    <button type="button" data-ratio="20" class="ratio-btn py-2 px-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:border-brand-500 hover:text-brand-600 transition-all">1:20</button>
+                    <button type="button" data-ratio="50" class="ratio-btn py-2 px-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:border-brand-500 hover:text-brand-600 transition-all">1:50</button>
+                    <button type="button" data-ratio="100" class="ratio-btn py-2 px-3 rounded-xl text-sm font-semibold border border-brand-600 bg-brand-50 text-brand-700 ring-1 ring-brand-600 transition-all">1:100</button>
+                    <button type="button" data-ratio="200" class="ratio-btn py-2 px-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:border-brand-500 hover:text-brand-600 transition-all">1:200</button>
+                    <button type="button" data-ratio="custom" class="ratio-btn py-2 px-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:border-brand-500 hover:text-brand-600 transition-all">Outro</button>
+                </div>
+
+                <!-- Input Personalizado da Proporção -->
+                <div class="relative flex items-center mt-2">
+                    <div class="bg-slate-100 border border-r-0 border-slate-300 rounded-l-xl px-4 py-3 text-slate-600 font-bold select-none">
+                        1 :
+                    </div>
+                    <input type="number" id="ratio-input" value="100" min="1" max="10000" step="1" 
+                           class="w-full bg-white border border-slate-300 rounded-r-xl px-4 py-3 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-shadow"
+                           placeholder="Digite o valor de X (ex: 100)">
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Seção 2: Volume Desejado -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <label for="volume-input" class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 text-xs font-bold flex items-center justify-center">2</span>
+                        Volume Desejado
+                    </label>
+                    <span class="text-xs font-medium text-slate-400">Recipiente ou balde</span>
+                </div>
+
+                <!-- Atalhos de Volume -->
+                <div class="grid grid-cols-5 gap-2" id="volume-presets">
+                    <button type="button" data-vol="500" data-unit="ml" class="vol-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:border-brand-500 hover:text-brand-600 transition-all">500 ml</button>
+                    <button type="button" data-vol="1" data-unit="L" class="vol-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold border border-brand-600 bg-brand-50 text-brand-700 ring-1 ring-brand-600 transition-all">1 L</button>
+                    <button type="button" data-vol="2" data-unit="L" class="vol-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:border-brand-500 hover:text-brand-600 transition-all">2 L</button>
+                    <button type="button" data-vol="5" data-unit="L" class="vol-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:border-brand-500 hover:text-brand-600 transition-all">5 L</button>
+                    <button type="button" data-vol="10" data-unit="L" class="vol-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:border-brand-500 hover:text-brand-600 transition-all">10 L</button>
+                </div>
+
+                <!-- Input de Volume + Seletor de Unidade -->
+                <div class="flex rounded-xl shadow-sm">
+                    <input type="number" id="volume-input" value="1" min="0.1" step="any"
+                           class="w-full bg-white border border-r-0 border-slate-300 rounded-l-xl px-4 py-3 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 z-10"
+                           placeholder="Quantidade">
+                    <select id="unit-select" class="bg-slate-100 border border-slate-300 rounded-r-xl px-4 py-3 text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                        <option value="L" selected>Litros (L)</option>
+                        <option value="ml">Mililitros (ml)</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Seção 3: Modo de Cálculo -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Método de Cálculo</span>
+                        <p id="mode-description" class="text-xs text-slate-600 mt-0.5">
+                            <strong>Técnico (Padrão):</strong> 1 parte de produto + <span id="desc-parts">99</span> partes de água para fechar o volume exato do recipiente.
+                        </p>
+                    </div>
+                    <div class="inline-flex rounded-lg bg-slate-200/80 p-1 shrink-0 self-start sm:self-center">
+                        <button type="button" id="mode-tech" onclick="setMode('technical')" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">
+                            Técnico (Total)
+                        </button>
+                        <button type="button" id="mode-simple" onclick="setMode('simple')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                            Simples (Água)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cartão de Resultados -->
+        <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl shadow-lg p-5 sm:p-7 space-y-6 relative overflow-hidden">
+            <!-- Detalhe decorativo de fundo -->
+            <div class="absolute -right-12 -top-12 w-40 h-40 bg-brand-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                    <span aria-hidden="true">✦</span>
+                    Receita da Solução
+                </h2>
+                <button onclick="copyRecipe()" id="copy-btn" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition-colors">
+                    <span aria-hidden="true">▣</span>
+                    <span id="copy-text">Copiar</span>
+                </button>
+            </div>
+
+            <!-- Grid Principal de Resultados -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                
+                <!-- Card Produto Concentrado (Destaque) -->
+                <div class="bg-brand-600/20 border border-brand-400/30 rounded-xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between text-brand-300 mb-2">
+                        <span class="text-xs font-semibold uppercase">Produto Concentrado</span>
+                        <span aria-hidden="true">💧</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight" id="res-product">10 ml</div>
+                        <div class="text-xs text-brand-200 mt-1.5 flex items-center gap-1.5 font-medium" id="res-practical">
+                            <span aria-hidden="true">ⓘ</span>
+                            <span>≈ 1 colher de sopa</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Água Limpa -->
+                <div class="bg-white/5 border border-white/10 rounded-xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between text-slate-300 mb-2">
+                        <span class="text-xs font-semibold uppercase">Água Limpa</span>
+                        <span aria-hidden="true">〰</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-bold text-white tracking-tight" id="res-water">990 ml</div>
+                        <div class="text-xs text-slate-400 mt-1.5" id="res-water-sub">0,99 Litros</div>
+                    </div>
+                </div>
+
+                <!-- Card Volume Total -->
+                <div class="bg-white/5 border border-white/10 rounded-xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between text-slate-300 mb-2">
+                        <span class="text-xs font-semibold uppercase">Solução Pronta</span>
+                        <span aria-hidden="true">✓</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-bold text-emerald-400 tracking-tight" id="res-total">1.000 ml</div>
+                        <div class="text-xs text-slate-400 mt-1.5" id="res-total-sub">1 Litro (Proporção 1:100)</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Barra Visual da Proporção -->
+            <div class="space-y-2 pt-1">
+                <div class="flex justify-between text-xs text-slate-400">
+                    <span>Concentração: <strong class="text-white" id="res-percent">1,00%</strong></span>
+                    <span>Fator: <strong class="text-white" id="res-ml-per-liter">10 ml / Litro</strong></span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden flex">
+                    <div id="bar-product" class="bg-brand-400 h-full transition-all duration-300" style="width: 2%; min-width: 4px;"></div>
+                    <div class="bg-sky-500/40 h-full flex-grow"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dica Rápida de Preparo -->
+        <section class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 flex items-start gap-3.5 text-amber-900">
+            <span aria-hidden="true">⚠</span>
+            <div class="text-xs sm:text-sm space-y-1">
+                <p class="font-semibold">Ordem correta de preparo:</p>
+                <p class="text-amber-800 leading-relaxed">Coloque sempre a <strong>água primeiro</strong> no recipiente e adicione o <strong>produto concentrado por último</strong>. Isso evita a formação excessiva de espuma e garante a medição exata.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="text-center py-6 text-xs text-slate-400 border-t border-slate-200/60 mt-8">
+        <p>Use sempre equipamentos de proteção (luvas) ao manusear produtos químicos concentrados.</p>
+    </footer>
+
+    <!-- Lógica da Calculadora -->
+    <script>
+        // Estado da aplicação
+        let state = {
+            ratio: 100,       // X em 1:X
+            volume: 1,        // Valor numérico digitado
+            unit: 'L',        // 'L' ou 'ml'
+            mode: 'technical' // 'technical' (1 + X-1 = X total) ou 'simple' (1 + X = X+1 total)
+        };
+
+        // Referências do DOM
+        const ratioInput = document.getElementById('ratio-input');
+        const volumeInput = document.getElementById('volume-input');
+        const unitSelect = document.getElementById('unit-select');
+        const ratioBtns = document.querySelectorAll('.ratio-btn');
+        const volBtns = document.querySelectorAll('.vol-btn');
+
+        // Formatação numérica padrão Brasil
+        function formatNumber(num, maxDecimals = 1) {
+            if (num === 0) return '0';
+            // Se for muito pequeno (< 1 ml), mostra até 2 casas decimais
+            if (num < 1) {
+                return num.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+            }
+            // Se for inteiro ou quase inteiro, arredonda limpo
+            if (Math.abs(num - Math.round(num)) < 0.05) {
+                return Math.round(num).toLocaleString('pt-BR');
+            }
+            return num.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: maxDecimals });
+        }
+
+        // Converte ml em medidas caseiras aproximadas para facilitar no dia a dia
+        function getPracticalEquivalent(ml) {
+            if (ml <= 0) return 'Nenhuma medida necessária';
+            if (ml < 2.5) return 'Use uma seringa dosadora';
+            if (ml >= 2.5 && ml < 4) return '≈ ½ colher de chá';
+            if (ml >= 4 && ml <= 6) return '≈ 1 colher de chá (5 ml)';
+            if (ml > 6 && ml < 9) return '≈ 1 colher de sobremesa';
+            if (ml >= 9 && ml <= 11.5) return '≈ 1 colher de sopa (10 ml)';
+            if (ml > 11.5 && ml < 18) return '≈ 1,5 colher de sopa';
+            if (ml >= 18 && ml <= 22) return '≈ 2 colheres de sopa (20 ml)';
+            if (ml > 22 && ml < 45) return '≈ 1 copinho de remédio / dose';
+            if (ml >= 45 && ml <= 55) return '≈ 1 copinho de café (50 ml)';
+            if (ml > 55 && ml < 90) return '≈ ⅓ de copo americano';
+            if (ml >= 90 && ml <= 110) return '≈ ½ copo americano (100 ml)';
+            if (ml > 110 && ml < 185) return '≈ ¾ de copo americano';
+            if (ml >= 185 && ml <= 215) return '≈ 1 copo americano (200 ml)';
+            if (ml > 215 && ml <= 260) return '≈ 1 xícara de chá (240 ml)';
+            if (ml > 260 && ml < 480) return `≈ ${formatNumber(ml / 200, 1)} copos americanos`;
+            if (ml >= 480 && ml <= 520) return '≈ ½ litro (500 ml)';
+            if (ml >= 980 && ml <= 1020) return '≈ 1 litro';
+            return `Use um copo medidor (${formatNumber(ml / 1000, 2)} L)`;
+        }
+
+        // Atualiza os estilos dos botões de atalho
+        function updateActiveButtons() {
+            // Botões de proporção
+            let matchedPreset = false;
+            ratioBtns.forEach(btn => {
+                const val = btn.dataset.ratio;
+                btn.classList.remove('border-brand-600', 'bg-brand-50', 'text-brand-700', 'ring-1', 'ring-brand-600');
+                btn.classList.add('border-slate-200', 'text-slate-600');
+
+                if (val !== 'custom' && Number(val) === state.ratio) {
+                    btn.classList.remove('border-slate-200', 'text-slate-600');
+                    btn.classList.add('border-brand-600', 'bg-brand-50', 'text-brand-700', 'ring-1', 'ring-brand-600');
+                    matchedPreset = true;
+                }
+            });
+
+            if (!matchedPreset) {
+                const customBtn = document.querySelector('[data-ratio="custom"]');
+                customBtn.classList.remove('border-slate-200', 'text-slate-600');
+                customBtn.classList.add('border-brand-600', 'bg-brand-50', 'text-brand-700', 'ring-1', 'ring-brand-600');
+            }
+
+            // Botões de volume
+            volBtns.forEach(btn => {
+                const v = Number(btn.dataset.vol);
+                const u = btn.dataset.unit;
+                btn.classList.remove('border-brand-600', 'bg-brand-50', 'text-brand-700', 'ring-1', 'ring-brand-600');
+                btn.classList.add('border-slate-200', 'text-slate-600');
+
+                if (v === state.volume && u === state.unit) {
+                    btn.classList.remove('border-slate-200', 'text-slate-600');
+                    btn.classList.add('border-brand-600', 'bg-brand-50', 'text-brand-700', 'ring-1', 'ring-brand-600');
+                }
+            });
+        }
+
+        // Alterna entre modo Técnico e Simples
+        function setMode(newMode) {
+            state.mode = newMode;
+            const btnTech = document.getElementById('mode-tech');
+            const btnSimple = document.getElementById('mode-simple');
+
+            if (newMode === 'technical') {
+                btnTech.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all';
+                btnSimple.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+            } else {
+                btnSimple.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all';
+                btnTech.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+            }
+            calculate();
+        }
+
+        // Função principal de cálculo e renderização
+        function calculate() {
+            const ratio = Math.max(1, state.ratio || 1);
+            const rawVol = Math.max(0, state.volume || 0);
+            const baseVolumeMl = state.unit === 'L' ? rawVol * 1000 : rawVol;
+
+            let productMl = 0;
+            let waterMl = 0;
+            let totalMl = 0;
+
+            if (state.mode === 'technical') {
+                // Cálculo técnico: Volume inserido é o VOLUME FINAL TOTAL da solução.
+                // Ex: 1:100 em 1000ml -> 1000 / 100 = 10ml produto + 990ml água = 1000ml total.
+                totalMl = baseVolumeMl;
+                productMl = totalMl / ratio;
+                waterMl = totalMl - productMl;
+
+                document.getElementById('mode-description').innerHTML = 
+                    `<strong>Técnico (Padrão):</strong> 1 parte de produto + <strong>${Math.max(0, ratio - 1)}</strong> partes de água para atingir o volume final desejado.`;
+            } else {
+                // Cálculo simples: Volume inserido é apenas a ÁGUA.
+                // Ex: 1:100 em 1000ml água -> 1000 / 100 = 10ml produto + 1000ml água = 1010ml total.
+                waterMl = baseVolumeMl;
+                productMl = waterMl / ratio;
+                totalMl = waterMl + productMl;
+
+                document.getElementById('mode-description').innerHTML = 
+                    `<strong>Simples (Adição):</strong> 1 parte de produto adicionada diretamente em <strong>${ratio}</strong> partes de água.`;
+            }
+
+            // Atualiza textos dos resultados
+            document.getElementById('res-product').textContent = `${formatNumber(productMl)} ml`;
+            document.getElementById('res-practical').innerHTML = `<span aria-hidden="true">ⓘ</span><span>${getPracticalEquivalent(productMl)}</span>`;
+
+            // Formatação inteligente para água (mostra ml ou L dependendo do tamanho)
+            if (waterMl >= 1000) {
+                document.getElementById('res-water').textContent = `${formatNumber(waterMl / 1000, 3)} L`;
+                document.getElementById('res-water-sub').textContent = `${formatNumber(waterMl, 0)} ml`;
+            } else {
+                document.getElementById('res-water').textContent = `${formatNumber(waterMl, 1)} ml`;
+                document.getElementById('res-water-sub').textContent = `${formatNumber(waterMl / 1000, 3)} Litros`;
+            }
+
+            // Formatação inteligente para solução total
+            if (totalMl >= 1000) {
+                document.getElementById('res-total').textContent = `${formatNumber(totalMl / 1000, 3)} L`;
+                document.getElementById('res-total-sub').textContent = `${formatNumber(totalMl, 0)} ml (1:${ratio})`;
+            } else {
+                document.getElementById('res-total').textContent = `${formatNumber(totalMl, 1)} ml`;
+                document.getElementById('res-total-sub').textContent = `${formatNumber(totalMl / 1000, 3)} L (1:${ratio})`;
+            }
+
+            // Métricas extras e barra visual
+            const concentrationPercent = totalMl > 0 ? (productMl / totalMl) * 100 : 0;
+            const mlPerLiter = state.mode === 'technical' ? (1000 / ratio) : (1000 / (ratio + 1));
+
+            document.getElementById('res-percent').textContent = `${formatNumber(concentrationPercent, 2)}%`;
+            document.getElementById('res-ml-per-liter').textContent = `${formatNumber(1000 / ratio, 1)} ml / Litro`;
+
+            // Barra visual (limitada entre 2% e 100% para sempre ser visível)
+            const visualWidth = Math.min(100, Math.max(2, concentrationPercent));
+            document.getElementById('bar-product').style.width = `${visualWidth}%`;
+
+            updateActiveButtons();
+        }
+
+        // Event Listeners para Proporção
+        ratioBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = btn.dataset.ratio;
+                if (val === 'custom') {
+                    ratioInput.focus();
+                    ratioInput.select();
+                } else {
+                    state.ratio = Number(val);
+                    ratioInput.value = state.ratio;
+                    calculate();
+                }
+            });
+        });
+
+        ratioInput.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val) && val >= 1) {
+                state.ratio = val;
+                calculate();
+            }
+        });
+
+        // Event Listeners para Volume
+        volBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.volume = Number(btn.dataset.vol);
+                state.unit = btn.dataset.unit;
+                volumeInput.value = state.volume;
+                unitSelect.value = state.unit;
+                calculate();
+            });
+        });
+
+        volumeInput.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val) && val >= 0) {
+                state.volume = val;
+                calculate();
+            }
+        });
+
+        unitSelect.addEventListener('change', (e) => {
+            state.unit = e.target.value;
+            calculate();
+        });
+
+        // Restaurar padrão
+        function resetCalculator() {
+            state = { ratio: 100, volume: 1, unit: 'L', mode: 'technical' };
+            ratioInput.value = 100;
+            volumeInput.value = 1;
+            unitSelect.value = 'L';
+            setMode('technical');
+        }
+
+        // Copiar receita para área de transferência
+        function copyRecipe() {
+            const prod = document.getElementById('res-product').textContent;
+            const water = document.getElementById('res-water').textContent;
+            const total = document.getElementById('res-total').textContent;
+            const text = `Diluição 1:${state.ratio} -> Misture ${prod} de produto concentrado em ${water} de água (Total: ${total}).`;
+
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                const copyText = document.getElementById('copy-text');
+                copyText.textContent = 'Copiado!';
+                setTimeout(() => { copyText.textContent = 'Copiar'; }, 2000);
+            } catch (err) {
+                console.error('Erro ao copiar', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Inicializa ao carregar a página
+        window.addEventListener('DOMContentLoaded', calculate);
+    </script>
+</body>
+</html>
